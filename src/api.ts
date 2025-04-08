@@ -1,5 +1,6 @@
 import axios, { AxiosInstance } from 'axios';
-import { User, Group, Repo, Doc, DocVersion, ApiResponse } from './types.js';
+
+import { User, Group, Repo, Doc, DocVersion } from './types.js';
 
 export class YuqueAPI {
   private client: AxiosInstance;
@@ -10,8 +11,8 @@ export class YuqueAPI {
       headers: {
         'Content-Type': 'application/json',
         'User-Agent': 'YuqueMCP',
-        'X-Auth-Token': token
-      }
+        'X-Auth-Token': token,
+      },
     });
   }
 
@@ -30,12 +31,15 @@ export class YuqueAPI {
 
   // search
   // General search
-  async search(q: string, type?: 'doc' | 'repo' | 'user' | 'group'): Promise<any> {
+  async search(
+    q: string,
+    type?: 'doc' | 'repo' | 'user' | 'group'
+  ): Promise<any> {
     const response = await this.client.get('/search', {
       params: {
         q,
-        type
-      }
+        type,
+      },
     });
     return response.data.data;
   }
@@ -54,29 +58,40 @@ export class YuqueAPI {
   }
 
   // Update team member
-  async updateGroupUsers(login: string, userId: number | string, role: string): Promise<any> {
+  async updateGroupUsers(
+    login: string,
+    userId: number | string,
+    role: string
+  ): Promise<any> {
     const response = await this.client.put(`/groups/${login}/users/${userId}`, {
-      role
+      role,
     });
     return response.data.data;
   }
 
   // Delete team member
   async deleteGroupUser(login: string, userId: number | string): Promise<any> {
-    const response = await this.client.delete(`/groups/${login}/users/${userId}`);
+    const response = await this.client.delete(
+      `/groups/${login}/users/${userId}`
+    );
     return response.data.data;
   }
 
   // doc
   // Get document list of a knowledge base
-  async getBookDocsList(bookId: number, offset: number, limit: number, optionalProperties: string): Promise<Doc[]> {
+  async getBookDocsList(
+    bookId: number,
+    offset: number,
+    limit: number,
+    optionalProperties: string
+  ): Promise<Doc[]> {
     const response = await this.client.get(`/repos/${bookId}/docs`, {
-        params: {
-            offset: offset,
-            limit: limit,
-            optional_properties: optionalProperties,
-        },
-        });
+      params: {
+        offset: offset,
+        limit: limit,
+        optional_properties: optionalProperties,
+      },
+    });
     return response.data.data;
   }
 
@@ -92,18 +107,23 @@ export class YuqueAPI {
       title,
       format,
       body,
-      public: isPublic
+      public: isPublic,
     });
     return response.data.data;
   }
 
   // Get document details
-  async getBookDocDetail(bookId: number, id: string, page: number, pageSize: number): Promise<Doc> {
-    const response = await this.client.get(`/repos/${bookId}/docs/${id}`,{
-        params: {
-            page: page,
-            page_size: pageSize,
-        }
+  async getBookDocDetail(
+    bookId: number,
+    id: string,
+    page: number,
+    pageSize: number
+  ): Promise<Doc> {
+    const response = await this.client.get(`/repos/${bookId}/docs/${id}`, {
+      params: {
+        page: page,
+        page_size: pageSize,
+      },
     });
     return response.data.data;
   }
@@ -121,7 +141,7 @@ export class YuqueAPI {
       title,
       format,
       body,
-      public: isPublic
+      public: isPublic,
     });
     return response.data.data;
   }
@@ -133,14 +153,26 @@ export class YuqueAPI {
   }
 
   // Get document list of a knowledge base
-  async getGroupDocsList(groupId: string, slug: string, offset: number, limit: number, optionalProperties: string): Promise<Doc[]> {
-    const response = (await this.client.get(`/repos/${groupId}/${slug}/docs`, {
-        params: {
-            offset: offset,
-            limit: limit,
-            optional_properties: optionalProperties,
-        },
-        }));
+  async getGroupDocsList({
+    groupId,
+    slug,
+    offset,
+    limit,
+    optionalProperties,
+  }: {
+    groupId: string;
+    slug: string;
+    offset: number;
+    limit: number;
+    optionalProperties: string;
+  }): Promise<Doc[]> {
+    const response = await this.client.get(`/repos/${groupId}/${slug}/docs`, {
+      params: {
+        offset,
+        limit,
+        optional_properties: optionalProperties,
+      },
+    });
     return response.data.data;
   }
 
@@ -157,19 +189,34 @@ export class YuqueAPI {
       title,
       format,
       body,
-      public: isPublic
+      public: isPublic,
     });
     return response.data.data;
   }
 
   // Get document details
-  async getGroupDocDetail(groupId: string, slug: string, id: string, page: number, pageSize: number): Promise<Doc> {
-    const response = await this.client.get(`/repos/${groupId}/${slug}/docs/${id}`, {
+  async getGroupDocDetail({
+    groupId,
+    slug,
+    id,
+    page,
+    pageSize,
+  }: {
+    groupId: string;
+    slug: string;
+    id: string;
+    page: number;
+    pageSize: number;
+  }): Promise<Doc> {
+    const response = await this.client.get(
+      `/repos/${groupId}/${slug}/docs/${id}`,
+      {
         params: {
-            page: page,
-            page_size: pageSize,
-        }
-    });
+          page,
+          page_size: pageSize,
+        },
+      }
+    );
     return response.data.data;
   }
 
@@ -183,34 +230,43 @@ export class YuqueAPI {
     format?: 'markdown' | 'lake',
     isPublic?: number
   ): Promise<Doc> {
-    const response = await this.client.put(`/repos/${groupId}/${slug}/docs/${docId}`, {
-      title,
-      format,
-      body,
-      public: isPublic
-    });
+    const response = await this.client.put(
+      `/repos/${groupId}/${slug}/docs/${docId}`,
+      {
+        title,
+        format,
+        body,
+        public: isPublic,
+      }
+    );
     return response.data.data;
   }
 
   // Delete team document
-  async deleteGroupDoc(groupId: string, slug: string, docId: string): Promise<any> {
-    const response = await this.client.delete(`/repos/${groupId}/${slug}/docs/${docId}`);
+  async deleteGroupDoc(
+    groupId: string,
+    slug: string,
+    docId: string
+  ): Promise<any> {
+    const response = await this.client.delete(
+      `/repos/${groupId}/${slug}/docs/${docId}`
+    );
     return response.data.data;
   }
 
   // Get document version history
   async getDocVersions(docId: number | string): Promise<DocVersion[]> {
     const response = await this.client.get('/doc_versions', {
-      params: { doc_id: docId }
+      params: { doc_id: docId },
     });
     return response.data.data;
   }
 
-    // Get document version details
-    async getDocVersionDetail(versionId: number): Promise<DocVersion> {
-        const response = await this.client.get(`/doc_versions/${versionId}`);
-        return response.data.data;
-    }
+  // Get document version details
+  async getDocVersionDetail(versionId: number): Promise<DocVersion> {
+    const response = await this.client.get(`/doc_versions/${versionId}`);
+    return response.data.data;
+  }
 
   // Get knowledge base details
   async getRepoDetail(repoId: number | string): Promise<Repo> {
@@ -239,43 +295,49 @@ export class YuqueAPI {
   // Create knowledge base
   async createRepo(
     type: 'Book' | 'Design' | 'Column',
-    name: string, 
+    name: string,
     slug: string,
     description?: string,
     isPublic?: number,
     userId?: number | string,
-    groupId?: number | string,
+    groupId?: number | string
   ): Promise<Repo> {
     const data: any = {
       type,
       name,
       slug,
       description,
-      public: isPublic
+      public: isPublic,
     };
-    
+
     let url = '/repos';
     if (groupId) {
       url = `/groups/${groupId}/repos`;
     }
-    
+
     const response = await this.client.post(url, data);
     return response.data.data;
   }
 
   // Update knowledge base
-  async updateRepo(
-    repoId: number | string, 
-    name?: string,
-    slug?: string,
-    description?: string,
-    isPublic?: number
-  ): Promise<Repo> {
+  async updateRepo({
+    repoId,
+    name,
+    slug,
+    description,
+    isPublic,
+  }: {
+    repoId: number | string;
+    name?: string;
+    slug?: string;
+    description?: string;
+    isPublic?: number;
+  }): Promise<Repo> {
     const response = await this.client.put(`/repos/${repoId}`, {
       name,
       slug,
       description,
-      public: isPublic
+      public: isPublic,
     });
     return response.data.data;
   }
@@ -300,13 +362,22 @@ export class YuqueAPI {
 
   // Get table of contents (TOC) for a team knowledge base
   async getGroupBookToc(groupLogin: string, bookSlug: string): Promise<any> {
-    const response = await this.client.get(`/repos/${groupLogin}/${bookSlug}/toc`);
+    const response = await this.client.get(
+      `/repos/${groupLogin}/${bookSlug}/toc`
+    );
     return response.data.data;
   }
 
   // Update table of contents (TOC) for a team knowledge base
-  async updateGroupBookToc(groupLogin: string, bookSlug: string, toc: any): Promise<any> {
-    const response = await this.client.put(`/repos/${groupLogin}/${bookSlug}/toc`, toc);
+  async updateGroupBookToc(
+    groupLogin: string,
+    bookSlug: string,
+    toc: any
+  ): Promise<any> {
+    const response = await this.client.put(
+      `/repos/${groupLogin}/${bookSlug}/toc`,
+      toc
+    );
     return response.data.data;
   }
 }

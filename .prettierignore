@@ -1,0 +1,14 @@
+# 构建产物
+dist/
+
+# 依赖
+node_modules/
+
+# 覆盖率报告
+coverage/
+
+# 锁文件
+pnpm-lock.yaml
+
+# Husky
+.husky/

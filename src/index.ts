@@ -1,6 +1,7 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { z } from 'zod';
+
 import { YuqueAPI } from './api.js';
 
 // Get API Token from environment variables or use a default value
@@ -20,33 +21,28 @@ const server = new McpServer({
 });
 
 // Register health check tool
-server.tool(
-  'hello',
-  'Check if Yuque API is working properly',
-  {},
-  async () => {
-    try {
-      const message = await yuqueApi.hello();
-      return {
-        content: [
-          {
-            type: 'text',
-            text: `Yuque API is working properly: ${message}`,
-          },
-        ],
-      };
-    } catch (error) {
-      return {
-        content: [
-          {
-            type: 'text',
-            text: `Yuque API connection failed: ${(error as Error).message}`,
-          },
-        ],
-      };
-    }
-  },
-);
+server.tool('hello', 'Check if Yuque API is working properly', {}, async () => {
+  try {
+    const message = await yuqueApi.hello();
+    return {
+      content: [
+        {
+          type: 'text',
+          text: `Yuque API is working properly: ${message}`,
+        },
+      ],
+    };
+  } catch (error) {
+    return {
+      content: [
+        {
+          type: 'text',
+          text: `Yuque API connection failed: ${(error as Error).message}`,
+        },
+      ],
+    };
+  }
+});
 
 // Register get current user info tool
 server.tool(
@@ -74,7 +70,7 @@ server.tool(
         ],
       };
     }
-  },
+  }
 );
 
 // Register search tool
@@ -83,7 +79,10 @@ server.tool(
   'Search for documents, knowledge bases, users or teams',
   {
     query: z.string().describe('Search keyword'),
-    type: z.enum(['doc', 'repo', 'user', 'group']).optional().describe('Search type, options: doc/repo/user/group'),
+    type: z
+      .enum(['doc', 'repo', 'user', 'group'])
+      .optional()
+      .describe('Search type, options: doc/repo/user/group'),
   },
   async ({ query, type }) => {
     try {
@@ -99,9 +98,11 @@ server.tool(
         };
       }
 
-      const formattedResults = results.map((item: any, index: number) => {
-        return `${index + 1}. ${item.title || item.name} (ID: ${item.id})`;
-      }).join('\n');
+      const formattedResults = results
+        .map((item: any, index: number) => {
+          return `${index + 1}. ${item.title || item.name} (ID: ${item.id})`;
+        })
+        .join('\n');
 
       return {
         content: [
@@ -121,7 +122,7 @@ server.tool(
         ],
       };
     }
-  },
+  }
 );
 
 // Register get user teams tool
@@ -134,7 +135,7 @@ server.tool(
   async ({ userId }) => {
     try {
       const groups = await yuqueApi.getUserGroups(userId);
-      
+
       if (!groups || groups.length === 0) {
         return {
           content: [
@@ -146,9 +147,11 @@ server.tool(
         };
       }
 
-      const formattedGroups = groups.map((group, index) => {
-        return `${index + 1}. ${group.name} (${group.login})`;
-      }).join('\n');
+      const formattedGroups = groups
+        .map((group, index) => {
+          return `${index + 1}. ${group.name} (${group.login})`;
+        })
+        .join('\n');
 
       return {
         content: [
@@ -168,7 +171,7 @@ server.tool(
         ],
       };
     }
-  },
+  }
 );
 
 // Register getBookDocList tool
@@ -179,11 +182,19 @@ server.tool(
     bookId: z.number().describe('Knowledge base ID'),
     offset: z.number().optional().describe('Pagination offset'),
     limit: z.number().optional().describe('Number of documents to fetch'),
-    optionalProperties: z.string().optional().describe('Optional properties to include'),
+    optionalProperties: z
+      .string()
+      .optional()
+      .describe('Optional properties to include'),
   },
   async ({ bookId, offset = 0, limit = 10, optionalProperties = '' }) => {
     try {
-      const docs = await yuqueApi.getBookDocsList(bookId, offset, limit, optionalProperties);
+      const docs = await yuqueApi.getBookDocsList(
+        bookId,
+        offset,
+        limit,
+        optionalProperties
+      );
       return {
         content: [
           {
@@ -202,7 +213,7 @@ server.tool(
         ],
       };
     }
-  },
+  }
 );
 
 // Register getBookDocDetail tool
@@ -217,7 +228,12 @@ server.tool(
   },
   async ({ bookId, docId, page = 1, pageSize = 10 }) => {
     try {
-      const doc = await yuqueApi.getBookDocDetail(bookId, docId, page, pageSize);
+      const doc = await yuqueApi.getBookDocDetail(
+        bookId,
+        docId,
+        page,
+        pageSize
+      );
       return {
         content: [
           {
@@ -236,7 +252,7 @@ server.tool(
         ],
       };
     }
-  },
+  }
 );
 
 // Register get user's repositories tool
@@ -249,7 +265,7 @@ server.tool(
   async ({ userId }) => {
     try {
       const repos = await yuqueApi.getUserRepos(userId);
-      
+
       if (!repos || repos.length === 0) {
         return {
           content: [
@@ -261,9 +277,11 @@ server.tool(
         };
       }
 
-      const formattedRepos = repos.map((repo, index) => {
-        return `${index + 1}. ${repo.name} (ID: ${repo.id}, Slug: ${repo.slug})`;
-      }).join('\n');
+      const formattedRepos = repos
+        .map((repo, index) => {
+          return `${index + 1}. ${repo.name} (ID: ${repo.id}, Slug: ${repo.slug})`;
+        })
+        .join('\n');
 
       return {
         content: [
@@ -283,7 +301,7 @@ server.tool(
         ],
       };
     }
-  },
+  }
 );
 
 // Register get team's repositories tool
@@ -296,7 +314,7 @@ server.tool(
   async ({ groupId }) => {
     try {
       const repos = await yuqueApi.getGroupRepos(groupId);
-      
+
       if (!repos || repos.length === 0) {
         return {
           content: [
@@ -308,9 +326,11 @@ server.tool(
         };
       }
 
-      const formattedRepos = repos.map((repo, index) => {
-        return `${index + 1}. ${repo.name} (ID: ${repo.id}, Slug: ${repo.slug})`;
-      }).join('\n');
+      const formattedRepos = repos
+        .map((repo, index) => {
+          return `${index + 1}. ${repo.name} (ID: ${repo.id}, Slug: ${repo.slug})`;
+        })
+        .join('\n');
 
       return {
         content: [
@@ -330,7 +350,7 @@ server.tool(
         ],
       };
     }
-  },
+  }
 );
 
 // Register create knowledge base tool
@@ -342,8 +362,14 @@ server.tool(
     name: z.string().describe('Knowledge base name'),
     slug: z.string().describe('Knowledge base slug'),
     description: z.string().optional().describe('Knowledge base description'),
-    isPublic: z.number().optional().describe('Whether public, 1 for public, 0 for private'),
-    groupId: z.string().optional().describe('Team ID to create the knowledge base in'),
+    isPublic: z
+      .number()
+      .optional()
+      .describe('Whether public, 1 for public, 0 for private'),
+    groupId: z
+      .string()
+      .optional()
+      .describe('Team ID to create the knowledge base in'),
   },
   async ({ type, name, slug, description, isPublic, groupId }) => {
     try {
@@ -356,7 +382,7 @@ server.tool(
         undefined,
         groupId
       );
-      
+
       return {
         content: [
           {
@@ -375,7 +401,7 @@ server.tool(
         ],
       };
     }
-  },
+  }
 );
 
 // Register update knowledge base tool
@@ -387,18 +413,21 @@ server.tool(
     name: z.string().optional().describe('Knowledge base name'),
     slug: z.string().optional().describe('Knowledge base slug'),
     description: z.string().optional().describe('Knowledge base description'),
-    isPublic: z.number().optional().describe('Whether public, 1 for public, 0 for private'),
+    isPublic: z
+      .number()
+      .optional()
+      .describe('Whether public, 1 for public, 0 for private'),
   },
   async ({ repoId, name, slug, description, isPublic }) => {
     try {
-      const repo = await yuqueApi.updateRepo(
+      const repo = await yuqueApi.updateRepo({
         repoId,
         name,
         slug,
         description,
-        isPublic
-      );
-      
+        isPublic,
+      });
+
       return {
         content: [
           {
@@ -417,7 +446,7 @@ server.tool(
         ],
       };
     }
-  },
+  }
 );
 
 // Register delete knowledge base tool
@@ -430,7 +459,7 @@ server.tool(
   async ({ repoId }) => {
     try {
       await yuqueApi.deleteRepo(repoId);
-      
+
       return {
         content: [
           {
@@ -449,7 +478,7 @@ server.tool(
         ],
       };
     }
-  },
+  }
 );
 
 // Register update team member tool
@@ -459,11 +488,13 @@ server.tool(
   {
     login: z.string().describe('Team login name'),
     userId: z.string().describe('User ID or login name to update'),
-    role: z.enum(['owner', 'member', 'editor', 'reader']).describe('New role for the user'),
+    role: z
+      .enum(['owner', 'member', 'editor', 'reader'])
+      .describe('New role for the user'),
   },
   async ({ login, userId, role }) => {
     try {
-      const result = await yuqueApi.updateGroupUsers(login, userId, role);
+      await yuqueApi.updateGroupUsers(login, userId, role);
       return {
         content: [
           {
@@ -482,7 +513,7 @@ server.tool(
         ],
       };
     }
-  },
+  }
 );
 
 // Register delete team member tool
@@ -514,7 +545,7 @@ server.tool(
         ],
       };
     }
-  },
+  }
 );
 
 // Register create knowledge base document tool
@@ -525,12 +556,24 @@ server.tool(
     bookId: z.number().describe('Knowledge base ID'),
     title: z.string().describe('Document title'),
     body: z.string().describe('Document content, supports Markdown'),
-    format: z.enum(['markdown', 'lake']).default('markdown').describe('Document format, default is markdown'),
-    isPublic: z.number().optional().describe('Whether public, 1 for public, 0 for private'),
+    format: z
+      .enum(['markdown', 'lake'])
+      .default('markdown')
+      .describe('Document format, default is markdown'),
+    isPublic: z
+      .number()
+      .optional()
+      .describe('Whether public, 1 for public, 0 for private'),
   },
   async ({ bookId, title, body, format, isPublic }) => {
     try {
-      const doc = await yuqueApi.createBookDoc(bookId, title, body, format as any, isPublic);
+      const doc = await yuqueApi.createBookDoc(
+        bookId,
+        title,
+        body,
+        format as any,
+        isPublic
+      );
       return {
         content: [
           {
@@ -549,7 +592,7 @@ server.tool(
         ],
       };
     }
-  },
+  }
 );
 
 // Register update knowledge base document tool
@@ -560,13 +603,26 @@ server.tool(
     bookId: z.number().describe('Knowledge base ID'),
     docId: z.string().describe('Document ID or Slug'),
     title: z.string().optional().describe('Document title, optional'),
-    body: z.string().optional().describe('Document content, optional, supports Markdown'),
+    body: z
+      .string()
+      .optional()
+      .describe('Document content, optional, supports Markdown'),
     format: z.enum(['markdown', 'lake']).optional().describe('Document format'),
-    isPublic: z.number().optional().describe('Whether public, 1 for public, 0 for private'),
+    isPublic: z
+      .number()
+      .optional()
+      .describe('Whether public, 1 for public, 0 for private'),
   },
   async ({ bookId, docId, title, body, format, isPublic }) => {
     try {
-      const doc = await yuqueApi.updateBookDoc(bookId, docId, title, body, format as any, isPublic);
+      const doc = await yuqueApi.updateBookDoc(
+        bookId,
+        docId,
+        title,
+        body,
+        format as any,
+        isPublic
+      );
       return {
         content: [
           {
@@ -585,7 +641,7 @@ server.tool(
         ],
       };
     }
-  },
+  }
 );
 
 // Register delete knowledge base document tool
@@ -617,7 +673,7 @@ server.tool(
         ],
       };
     }
-  },
+  }
 );
 
 // Register get table of contents (TOC) tool
@@ -648,7 +704,7 @@ server.tool(
         ],
       };
     }
-  },
+  }
 );
 
 // Register update table of contents (TOC) tool
@@ -680,7 +736,7 @@ server.tool(
         ],
       };
     }
-  },
+  }
 );
 
 // Register get team table of contents (TOC) tool
@@ -712,7 +768,7 @@ server.tool(
         ],
       };
     }
-  },
+  }
 );
 
 // Register update team table of contents (TOC) tool
@@ -726,7 +782,11 @@ server.tool(
   },
   async ({ groupLogin, bookSlug, toc }) => {
     try {
-      const updatedToc = await yuqueApi.updateGroupBookToc(groupLogin, bookSlug, toc);
+      const updatedToc = await yuqueApi.updateGroupBookToc(
+        groupLogin,
+        bookSlug,
+        toc
+      );
       return {
         content: [
           {
@@ -745,7 +805,7 @@ server.tool(
         ],
       };
     }
-  },
+  }
 );
 
 // Register get team members tool
@@ -758,7 +818,7 @@ server.tool(
   async ({ login }) => {
     try {
       const users = await yuqueApi.getGroupUsers(login);
-      
+
       if (!users || users.length === 0) {
         return {
           content: [
@@ -770,9 +830,11 @@ server.tool(
         };
       }
 
-      const formattedUsers = users.map((user, index) => {
-        return `${index + 1}. ${user.name} (${user.login})`;
-      }).join('\n');
+      const formattedUsers = users
+        .map((user, index) => {
+          return `${index + 1}. ${user.name} (${user.login})`;
+        })
+        .join('\n');
 
       return {
         content: [
@@ -792,7 +854,7 @@ server.tool(
         ],
       };
     }
-  },
+  }
 );
 
 // Register get group documents list tool
@@ -804,11 +866,26 @@ server.tool(
     slug: z.string().describe('Knowledge base slug'),
     offset: z.number().optional().describe('Pagination offset'),
     limit: z.number().optional().describe('Number of documents to fetch'),
-    optionalProperties: z.string().optional().describe('Optional properties to include'),
+    optionalProperties: z
+      .string()
+      .optional()
+      .describe('Optional properties to include'),
   },
-  async ({ groupId, slug, offset = 0, limit = 10, optionalProperties = '' }) => {
+  async ({
+    groupId,
+    slug,
+    offset = 0,
+    limit = 10,
+    optionalProperties = '',
+  }) => {
     try {
-      const docs = await yuqueApi.getGroupDocsList(groupId, slug, offset, limit, optionalProperties);
+      const docs = await yuqueApi.getGroupDocsList({
+        groupId,
+        slug,
+        offset,
+        limit,
+        optionalProperties,
+      });
       return {
         content: [
           {
@@ -827,7 +904,7 @@ server.tool(
         ],
       };
     }
-  },
+  }
 );
 
 // Register create group document tool
@@ -839,12 +916,25 @@ server.tool(
     slug: z.string().describe('Knowledge base slug'),
     title: z.string().describe('Document title'),
     body: z.string().describe('Document content, supports Markdown'),
-    format: z.enum(['markdown', 'lake']).default('markdown').describe('Document format, default is markdown'),
-    isPublic: z.number().optional().describe('Whether public, 1 for public, 0 for private'),
+    format: z
+      .enum(['markdown', 'lake'])
+      .default('markdown')
+      .describe('Document format, default is markdown'),
+    isPublic: z
+      .number()
+      .optional()
+      .describe('Whether public, 1 for public, 0 for private'),
   },
   async ({ groupId, slug, title, body, format, isPublic }) => {
     try {
-      const doc = await yuqueApi.createGroupDoc(groupId, slug, title, body, format as any, isPublic);
+      const doc = await yuqueApi.createGroupDoc(
+        groupId,
+        slug,
+        title,
+        body,
+        format as any,
+        isPublic
+      );
       return {
         content: [
           {
@@ -863,7 +953,7 @@ server.tool(
         ],
       };
     }
-  },
+  }
 );
 
 // Register get group document detail tool
@@ -873,13 +963,19 @@ server.tool(
   {
     groupId: z.string().describe('Team ID or login name'),
     slug: z.string().describe('Knowledge base slug'),
-    docId: z.string().describe('Document ID'),
+    id: z.string().describe('Document ID'),
     page: z.number().optional().describe('Page number for pagination'),
     pageSize: z.number().optional().describe('Number of items per page'),
   },
-  async ({ groupId, slug, docId, page = 1, pageSize = 10 }) => {
+  async ({ groupId, slug, id, page = 1, pageSize = 10 }) => {
     try {
-      const doc = await yuqueApi.getGroupDocDetail(groupId, slug, docId, page, pageSize);
+      const doc = await yuqueApi.getGroupDocDetail({
+        groupId,
+        slug,
+        id,
+        page,
+        pageSize,
+      });
       return {
         content: [
           {
@@ -898,7 +994,7 @@ server.tool(
         ],
       };
     }
-  },
+  }
 );
 
 // Register update group document tool
@@ -910,13 +1006,27 @@ server.tool(
     slug: z.string().describe('Knowledge base slug'),
     docId: z.string().describe('Document ID or Slug'),
     title: z.string().optional().describe('Document title, optional'),
-    body: z.string().optional().describe('Document content, optional, supports Markdown'),
+    body: z
+      .string()
+      .optional()
+      .describe('Document content, optional, supports Markdown'),
     format: z.enum(['markdown', 'lake']).optional().describe('Document format'),
-    isPublic: z.number().optional().describe('Whether public, 1 for public, 0 for private'),
+    isPublic: z
+      .number()
+      .optional()
+      .describe('Whether public, 1 for public, 0 for private'),
   },
   async ({ groupId, slug, docId, title, body, format, isPublic }) => {
     try {
-      const doc = await yuqueApi.updateGroupDoc(groupId, slug, docId, title, body, format as any, isPublic);
+      const doc = await yuqueApi.updateGroupDoc(
+        groupId,
+        slug,
+        docId,
+        title,
+        body,
+        format as any,
+        isPublic
+      );
       return {
         content: [
           {
@@ -935,7 +1045,7 @@ server.tool(
         ],
       };
     }
-  },
+  }
 );
 
 // Register delete group document tool
@@ -968,7 +1078,7 @@ server.tool(
         ],
       };
     }
-  },
+  }
 );
 
 // Register get document version history tool
@@ -981,7 +1091,7 @@ server.tool(
   async ({ docId }) => {
     try {
       const versions = await yuqueApi.getDocVersions(docId);
-      
+
       if (!versions || versions.length === 0) {
         return {
           content: [
@@ -993,9 +1103,11 @@ server.tool(
         };
       }
 
-      const formattedVersions = versions.map((version, index) => {
-        return `${index + 1}. Version ID: ${version.id}, Created at: ${version.created_at}, Action: ${version.action}`;
-      }).join('\n');
+      const formattedVersions = versions
+        .map((version, index) => {
+          return `${index + 1}. Version ID: ${version.id}, Created at: ${version.created_at}, Action: ${version.action}`;
+        })
+        .join('\n');
 
       return {
         content: [
@@ -1015,7 +1127,7 @@ server.tool(
         ],
       };
     }
-  },
+  }
 );
 
 // Register get document version detail tool
@@ -1046,7 +1158,7 @@ server.tool(
         ],
       };
     }
-  },
+  }
 );
 
 // Register get repository/knowledge base detail tool
@@ -1077,7 +1189,7 @@ server.tool(
         ],
       };
     }
-  },
+  }
 );
 
 // Register get team statistics tool
@@ -1108,7 +1220,7 @@ server.tool(
         ],
       };
     }
-  },
+  }
 );
 
 // Start MCP server
@@ -1116,12 +1228,14 @@ async function main() {
   try {
     // Check if API Token exists
     if (!API_TOKEN) {
-      console.error('Warning: YUQUE_API_TOKEN environment variable not set, some features may not work');
+      console.error(
+        'Warning: YUQUE_API_TOKEN environment variable not set, some features may not work'
+      );
     }
 
     // Use standard input/output as transport method
     const transport = new StdioServerTransport();
-    
+
     // Connect the server
     await server.connect(transport);
     console.error('Yuque MCP server started (using stdio transport)');

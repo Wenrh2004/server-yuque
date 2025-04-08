@@ -96,7 +96,7 @@ This project is configured to be recognized by the VS Code MCP plugin. If you ha
     "yuque-api": {
       "type": "stdio",
       "command": "node",
-      "args": ["${workspaceFolder}/dist/index.js"],
+      "args": ["server-yuque"],
       "env": {
         "YUQUE_API_TOKEN": "YOUR_YUQUE_API_TOKEN"
       }
